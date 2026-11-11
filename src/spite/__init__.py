@@ -6,6 +6,18 @@ import matplotlib.pyplot as plt
 import os
 
 #================================================================
+# Math utilities
+#================================================================
+from numpy import e, pi, exp
+
+j = 1j
+def cis(x):
+    return exp(j*x)
+
+def cis2pi(x):
+    return exp(2j*pi*x)
+
+#================================================================
 # Matrix format check and conversions
 #================================================================
 
