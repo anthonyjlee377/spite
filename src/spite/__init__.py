@@ -5,20 +5,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 
-#================================================================
-# Math utilities
-#================================================================
-from numpy import e, pi, exp
-
-j = 1j
-def cis(x):
-    return exp(j*x)
-
-def cis2pi(x):
-    return exp(2j*pi*x)
 
 #================================================================
-# Matrix format check and conversions
+# Matrix format check
 #================================================================
 
 def check(S, Nports=None):
@@ -53,7 +42,44 @@ def check_network(f, S, Nports=None):
         raise ValueError("Frequency vector must be strictly increasing.")
 
     return f, S
+    
+#================================================================
+# Utilities
+#================================================================
+from numpy import (
+    e, pi, exp, sin, cos, tan, sinh, cosh, tanh,
+    arcsin, arccos, arctan, arctan2, arcsinh, arccosh, arctanh,
+    sqrt, log, log10, abs, angle, real, imag, conj,
+    inf, nan,
+) 
+j = 1j
 
+eps0 = 8.8541878128e-12  # F/m  — vacuum permittivity
+mu0  = 1.25663706212e-6  # H/m  — vacuum permeability
+c0   = 299792458.0       # m/s  — speed of light
+eta0 = 376.730313668     # Ω    — free-space wave impedance
+
+# Naming conventions:
+# - Uppercase follows case-sensitive RF notation (S, Z, Y, ABCD, ...)
+# - '2' is used as a number only; write S_to_Z not s2z (s2p is already a file format)
+
+def cis(x):
+    return exp(j*x)
+
+def cis2pi(x):
+    return exp(2j*pi*x)
+
+def sig_to_dB(x):
+    return 20 * log10(abs(x))
+
+def pow_to_dB(x):
+    return 10 * log10(abs(x))
+
+def dB_to_amp(x):
+    return 10 ** (x / 20)
+
+def dB_to_pow(x):
+    return 10 ** (x / 10)
 
 def ZY_to_propagation(f, Z, Y):
     f = np.atleast_1d(np.asarray(f, dtype=float))
