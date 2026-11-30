@@ -75,7 +75,7 @@ def sig_to_dB(x):
 def pow_to_dB(x):
     return 10 * log10(abs(x))
 
-def dB_to_amp(x):
+def dB_to_mag(x):
     return 10 ** (x / 20)
 
 def dB_to_pow(x):
