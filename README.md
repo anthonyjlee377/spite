@@ -79,24 +79,15 @@ matching_network = (
 )
 
 matching_network.plot_schematic()  # horizontal stack of SYM2P_TLINE_SERIES + SYM1P_R
-matching_network.plot_dB()  # S11 in dB
+matching_network.plot_lin()  # S11 in linear scale with a color gradient to encode frequency
 ```
 
 A quarter-wave transformer of `Zc = sqrt(Z0 * R_L)` matches a 75Ω load to a 50Ω
 system exactly at `f0`.
+| Schematic | Magnitude Response (linear) |
+|:---:|:---:|
+|![](images/matching_network_schematic.png) | ![](images/matching_network_mag.png) |
 
-### RLGC ladder
-
-```python
-f = np.linspace(0.1, 4e9, 100)  # frequency sweep
-R, L, G, C = 1.5, 5e-9, 3e-4, 2e-12  # R, L, G, C values of one section
-
-ladder = sp.net2p_RLGC(f, R, L, G, C) ** 3  # ** repeats the section 3 times
-
-ladder.plot_schematic()
-ladder.plot_dB(port_indices=(2, 1))  # S21 in dB
-ladder.plot_smith()  # color gradient encodes frequency
-```
 
 ### Lumped-element low-pass filter
 
@@ -106,19 +97,44 @@ f = np.linspace(0.1, 4e9, 100)  # frequency sweep
 filter = (
     sp.net2p_L_series(f, 3.9785e-9)
     @ sp.net2p_C_shunt(f, 3.184e-12)
-    @ sp.net2p_L_series(f, 3.9785e-9)  
+    @ sp.net2p_L_series(f, 3.9785e-9)
 )
 
 S11_at_2GHz = filter.sample(2e9, param="S", port_indices=(1, 1))
-print(20 * np.log10(np.abs(S11_at_2GHz)))  # -3.0127 dB 
-
-filter.plot_dB(floor=-30, port_indices=[(1, 1), (2, 1)])
-filter.plot_smith(port_indices=[(1, 1), (2, 1)], chart_type="Y")  # Admittance charts are available as well
+print(20 * np.log10(np.abs(S11_at_2GHz)))  # -3.0127 dB
+filter.plot_schematic()
+filter.plot_dB(floor=-30, port_indices=[(1, 1), (2, 1)])  # S11 and S21 in dB scale
 ```
 
-This exact filter was cross-checked against an AWR Microwave Office simulation
-of the same design. SPITE's predicted response matched to within 0.01 dB at
-the 2 GHz cutoff.
+| Schematic | Magnitude Response (dB) |
+|:---:|:---:|
+|![](images/lpf_schematic.png) | ![](images/lpf_mag.png) |
+
+
+### Heart drawn on a Smith chart
+
+```python
+f = np.linspace(0.1, 4e9, 100) # Arbitrary frequency axis for plotting
+
+theta = np.linspace(-0.5*np.pi, 1.5*np.pi, 100)
+angular_diff = ((theta - 1.5*np.pi + np.pi) % (2*np.pi)) - np.pi
+r = (1 - np.sin(theta) + 0.5*np.exp(-5*np.abs(angular_diff)))*0.4  # I came up with this heart shape :)
+
+S11 = r*np.cos(theta) + 1j*r*np.sin(theta) + 0.4j
+S = S11.reshape(-1, 1, 1)  # (Nf, N, N)
+
+S = sp.check(S)   # This function checks if S is in the right format
+f, S = sp.check_network(f, S) # f and S can now be used as network parameters
+logo = sp.Network(f, S) # Z0 = 50 by default
+
+ax = logo.plot_smith()
+ax.set_title("")
+ax.text(0.5, 1.12, "Scattering Parameter Inspection Tool for Engineers",
+        transform=ax.transAxes, ha='center', fontsize=13, fontweight='bold')
+ax.text(0.5, 1.05, "The secret ingredient is SPITE :D",
+        transform=ax.transAxes, ha='center', fontsize=12, fontstyle='normal')
+```
+![](images/logo.png)
 
 
 ## 6. License and Citation
@@ -144,5 +160,6 @@ A bibtex is provided below for those who would like to use it:
 ## 7. Disclosure
 
 - SPITE is an independent project unaffiliated with any supervisor or institution.
-- Generative AI has been used in the development of its source code and initial documentation. The source code is subject to human review and validation. The single-file source code is intended to serve as learning material for students in future versions, and therefore requires a balance between computational efficiency and pedagogical clarity to reflect this goal.
+- Large language models have been used in the development of its source code and initial documentation. The source code is subject to human review and validation. The single-file source code is intended to serve as learning material for students in future versions, and therefore requires a balance between computational efficiency and pedagogical clarity to reflect this goal.
+- I had fun.
 
