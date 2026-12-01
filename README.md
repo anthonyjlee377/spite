@@ -148,12 +148,12 @@ SPITE is released under the [0BSD License](https://opensource.org/license/0bsd)
 A bibtex is provided below for those who would like to use it:
 
 ```bibtex
-@software{spite,
-  author  = {Lee, Anthony Jeongseok},
-  title   = {SPITE: Scattering Parameter Inspection Tool for Engineers},
-  year    = {2026},
-  url     = {https://github.com/anthonyjlee377/spite},
-  version = {0.1.2}
+@misc{spite,
+  author       = {Lee, Anthony Jeongseok},
+  title = {{SPITE: Scattering Parameter Inspection Tool for Engineers}},
+  year         = {2026},
+  howpublished = {\url{https://github.com/anthonyjlee377/spite}},
+  note         = {Version 0.1.2}
 }
 ```
 
