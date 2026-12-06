@@ -139,13 +139,14 @@ ax.text(0.5, 1.05, "The secret ingredient is SPITE :D",
 
 ## 6. License and Citation
 
-SPITE is released under the [0BSD License](https://opensource.org/license/0bsd)
+SPITE is released under the [0BSD License](https://opensource.org/license/0bsd).
+The 0BSD license was deliberately chosen to encourage users to use SPITE for their own projects and to copy, modify, and reuse individual functions directly from the source code.
 
 - You can use, modify, and share SPITE freely.
 - Attribution is appreciated but not required.
 - The software comes as is, with no warranty.
 
-A bibtex is provided below for those who would like to use it:
+A bibtex is provided below for those who would like to cite SPITE:
 
 ```bibtex
 @misc{spite,
@@ -155,6 +156,11 @@ A bibtex is provided below for those who would like to use it:
   howpublished = {\url{https://github.com/anthonyjlee377/spite}},
   note         = {Version 0.1.2}
 }
+```
+And a text version for people who don't use LaTeX (yet):
+
+```text
+[1] A. J. Lee, “SPITE: Scattering Parameter Inspection Tool for Engineers,” ver. 0.1.2, 2026. [Online]. Available: https://github.com/anthonyjlee377/spite
 ```
 
 ## 7. Disclosure
