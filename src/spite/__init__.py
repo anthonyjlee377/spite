@@ -80,7 +80,42 @@ def dB_to_mag(x):
 
 def dB_to_pow(x):
     return 10 ** (x / 10)
+    
+def round_sigfigs(x, sigfigs=3):
+    x = np.asarray(x)
+    assert sigfigs > 0
 
+    mag = abs(x)
+    scale = 10.0 ** (sigfigs - 1
+                    - np.floor(log10(np.where(
+                        (mag > 0) & np.isfinite(mag), mag, 1))))
+
+    return np.round(x * scale) / scale
+
+
+def error_absolute(approx, exact, sigfigs=3):
+    approx = np.asarray(approx)
+    exact = np.asarray(exact)
+
+    assert approx.shape == exact.shape
+
+    return round_sigfigs(abs(approx - exact), sigfigs)
+
+
+def error_relative(approx, exact, sigfigs=3, percent= True):
+    approx = np.asarray(approx)
+    exact = np.asarray(exact)
+
+    assert approx.shape == exact.shape
+
+    with np.errstate(divide="ignore", invalid="ignore"):
+        err = abs(approx - exact) / abs(exact)
+        
+    if percent:
+        err *= 100
+
+    return round_sigfigs(err, sigfigs)
+    
 def ZY_to_propagation(f, Z, Y):
     f = np.atleast_1d(np.asarray(f, dtype=float))
     Z = _prep_component(f, Z, "Z")
