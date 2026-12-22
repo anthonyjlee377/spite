@@ -49,7 +49,7 @@ def check_network(f, S, Nports=None):
 from numpy import (
     e, pi, exp, sin, cos, tan, sinh, cosh, tanh,
     arcsin, arccos, arctan, arctan2, arcsinh, arccosh, arctanh,
-    sqrt, log, log10, abs, angle, real, imag, conj,
+    sinc, sqrt, log, log10, abs, angle, real, imag, conj,
     inf, nan,
 ) 
 j = 1j
@@ -68,6 +68,13 @@ def cis(x):
 
 def cis2pi(x):
     return exp(2j*pi*x)
+
+# numpy already has sinc but I wanted functions with explicit normalization factors to people get less confused
+def sinc1(x): 
+    return sinc(x/pi)
+    
+def sincpi(x): 
+    return sinc(x)
 
 def sig_to_dB(x):
     return 20 * log10(abs(x))
@@ -2718,6 +2725,152 @@ def net1p_tline_lossy_short(f, gamma, length, Zc=50.0, Z0=50.0):
     gl = np.asarray(gamma) * length
     Zin = Zc * np.tanh(gl)
     return net1p_Z(f, Z=Zin, Z0=Z0, schematic=SYM1P_TLINE_SHORT)
+
+
+#================================================================
+# Cheatsheets
+#================================================================
+
+_cheatsheets = {}
+
+_cheatsheets["numpy"] = r"""
+# ==========================================
+# NumPy Cheatsheet
+# ==========================================
+import numpy as np
+
+
+# ---------- Array creation ----------
+a = np.array([1, 2, 3]); b = np.array([4, 5, 6]); c = np.array([4, 5])
+A = np.array([[1, 2], [3, 4]]); z = np.array([1+2j, 3-4j])
+np.zeros((3, 4)); np.ones((3, 4)); np.full((3, 4), 5); np.eye(3); np.diag([1, 2, 3])
+np.arange(0, 10, 1)      # start, stop (exclusive), step
+np.linspace(0, 10, 100)  # start, stop, number of samples
+np.logspace(1, 3, 100)   # 10^1 to 10^3
+
+# ---------- Array properties ----------
+A.shape; A.ndim; A.size; A.dtype; A.astype(float); A.astype(complex); A.copy()
+
+# ---------- Indexing and slicing ----------
+a[0]; a[-1]              # first and last elements
+a[0:2]; a[::2]; a[::-1]   # slice, stride, reverse
+A[0, 1]; A[0, :]; A[:, 0] # element, row, column
+A[A > 2]                 # boolean indexing
+
+# ---------- Array manipulation ----------
+A.reshape(4, 1); A.reshape(-1, 1)  # -1: infer dimension
+A.flatten(); A.ravel()            # copy, view if possible
+A.T                               # transpose
+a[:, None]; a[None, :]            # column vector, row vector
+np.squeeze(A); np.expand_dims(A, axis=0); np.swapaxes(A, 0, 1)
+np.concatenate((A, A), axis=0); np.stack((A, A), axis=0)
+np.vstack((A, A)); np.hstack((A, A))
+
+# ---------- Arithmetic ----------
+A + A; A - A; A * A; A / A; A ** 2  # elementwise
+A @ A                              # matrix multiplication
+np.sqrt(A); np.exp(A); np.log(A); np.log10(A)
+np.sin(A); np.cos(A); np.tan(A); np.sinc(A)  # sinc: sin(pi*x)/(pi*x)
+np.arcsin(A/4); np.arccos(A/4); np.arctan(A) # inverse trig (check domains)
+
+# ---------- Broadcasting ----------
+a + 2                    # [3, 4, 5]
+a[:, None] + c[None, :]   # [[5, 6], [6, 7], [7, 8]]
+a[:, None] * c[None, :]   # [[4, 5], [8, 10], [12, 15]]
+
+# ---------- Reductions ----------
+np.sum(A); np.prod(A); np.mean(A); np.median(A); np.std(A); np.var(A)
+np.min(A); np.max(A); np.argmin(A); np.argmax(A)
+np.sum(A, axis=0)         # reduce rows (sum each column)
+np.sum(A, axis=1)         # reduce columns (sum each row)
+np.sum(A, axis=0, keepdims=True); np.cumsum(A, axis=0); np.diff(A, axis=0)
+
+# ---------- Complex numbers ----------
+np.real(z); np.imag(z); np.abs(z); np.conj(z)
+np.angle(z); np.angle(z, deg=True); np.unwrap(np.angle(z)); np.deg2rad(180); np.rad2deg(np.pi)
+
+# ---------- Linear algebra ----------
+np.dot(a, b); np.vdot(a, b); np.outer(a, b); np.linalg.norm(a) # vdot conjugates the first argument
+A.T; A.conj().T                    # transpose, Hermitian transpose
+np.trace(A); np.linalg.det(A); np.linalg.inv(A); np.linalg.pinv(A)
+np.linalg.matrix_rank(A); np.linalg.cond(A)
+np.linalg.solve(A, c)              # solve Ax = c
+np.linalg.lstsq(A, c, rcond=None)   # least squares
+w, V = np.linalg.eig(A)             # eigenvalues and eigenvectors
+w, V = np.linalg.eigh(A.conj().T @ A) # Hermitian eigendecomposition
+U, s, Vh = np.linalg.svd(A)         # singular value decomposition
+Q, R = np.linalg.qr(A)              # QR decomposition
+A**3; np.linalg.matrix_power(A, 3)  # elementwise cube vs. matrix cube
+
+# ---------- Fourier transforms ----------
+N = 1024; dt = 0.001
+t = np.arange(N)*dt; x = np.sin(2*np.pi*50*t)
+X = np.fft.fft(x); x_reconstructed = np.fft.ifft(X)
+f = np.fft.fftfreq(N, d=dt)
+X_shifted = np.fft.fftshift(X); f_shifted = np.fft.fftshift(f)
+np.fft.ifftshift(X_shifted)
+np.fft.rfft(x); np.fft.rfftfreq(N, d=dt)  # real input FFT
+# norm: "backward" (default), "forward", "ortho"
+
+# ---------- Numerical calculus ----------
+np.gradient(x, dt)          # numerical differentiation
+np.trapezoid(x, dx=dt)      # numerical integration (NumPy >= 2.0)
+np.convolve(x, x, mode="full"); np.correlate(x, x, mode="full")
+# mode: "full", "same", "valid"
+
+# ---------- Coordinate grids ----------
+x = np.linspace(-1, 1, 100); y = np.linspace(-1, 1, 100)
+X, Y = np.meshgrid(x, y, indexing="xy")  # indexing: "xy", "ij"
+R = np.sqrt(X**2 + Y**2); theta = np.arctan2(Y, X)
+
+# ---------- Conditions and comparisons ----------
+np.where(A > 2, A, 0); np.clip(A, 0, 3)
+np.isclose(A, A); np.allclose(A, A)
+np.any(A > 2); np.all(A > 0)
+np.isnan(A); np.isinf(A); np.isfinite(A)
+
+# ---------- Sorting and searching ----------
+np.sort(a); np.argsort(a); np.unique(a)
+np.where(a > 1); np.nonzero(a)
+
+# ---------- Random numbers ----------
+rng = np.random.default_rng(seed=42)
+rng.random((3, 4)); rng.uniform(low=0, high=1, size=100)
+rng.normal(loc=0, scale=1, size=100); rng.integers(low=0, high=10, size=100)
+rng.choice(a, size=2, replace=False); rng.permutation(a)
+
+# ---------- Saving and loading ----------
+np.save("array.npy", A); A = np.load("array.npy")
+np.savetxt("array.csv", A, delimiter=","); A = np.loadtxt("array.csv", delimiter=",")
+
+"""
+
+_cheatsheets["matplotlib"] = None
+_cheatsheets["maxwell"] = None
+_cheatsheets["microwave"] = None
+_cheatsheets["antenna"] = None
+
+
+def cheatsheet(type=None):
+    """
+    Print a copy-pasteable scientific computing or electrical engineering cheatsheet.
+
+    type: "numpy", "matplotlib", "maxwell", "microwave", "antenna", or None.
+    If None, display an interactive selection menu.
+    """
+    options = {"1": "numpy", "2": "matplotlib", "3": "maxwell", "4": "microwave", "5": "antenna"}
+    if type is None:
+        print("SPITE Cheatsheets\n-----------------")
+        print("1. NumPy\n2. Matplotlib\n3. Maxwell's equations\n4. Microwave engineering\n5. Antenna engineering")
+        type = input("\nSelect a cheatsheet (1-5): ").strip().lower()
+    type = str(type).strip().lower()
+    type = options.get(type, type)
+    if type not in _cheatsheets:
+        print(f"Unknown cheatsheet: {type}")
+    elif _cheatsheets[type] is None:
+        print(f"The {type} cheatsheet is under development.")
+    else:
+        print(_cheatsheets[type].strip())
 
 #================================================================
 # Important functions
